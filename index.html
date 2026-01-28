@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summit Call Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f14;
+            --bg-secondary: #1a1a24;
+            --bg-card: #22222e;
+            --text-primary: #f4f4f6;
+            --text-secondary: #9ca3af;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+            --accent-purple: #a855f7;
+            --accent-slate: #64748b;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(16, 185, 129, 0.1), transparent),
+                radial-gradient(ellipse 40% 30% at 0% 80%, rgba(168, 85, 247, 0.08), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-indigo) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.decision { background: var(--accent-indigo); }
+        .legend-dot.process { background: var(--accent-blue); }
+        .legend-dot.contained { background: var(--accent-green); }
+        .legend-dot.transfer { background: var(--accent-amber); }
+        .legend-dot.afterhours { background: var(--accent-slate); }
+        .legend-dot.unknown { background: var(--accent-purple); }
+
+        /* Diagram container */
+        .diagram-wrapper {
+            background: var(--bg-secondary);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.2),
+                0 2px 4px -2px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            overflow-x: auto;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-width: 100%;
+        }
+
+        .mermaid svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        footer a {
+            color: var(--accent-indigo);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-purple);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .diagram-wrapper {
+                padding: 1rem;
+                border-radius: 1rem;
+            }
+
+            .legend {
+                gap: 0.5rem;
+            }
+
+            .legend-item {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <h1>📞 Summit Inbound Call Flow</h1>
+            <p class="subtitle">AI-powered call routing and appointment scheduling system</p>
+        </header>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-dot decision"></span>
+                <span>Decision Point</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot process"></span>
+                <span>Process Step</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot contained"></span>
+                <span>Fully Contained</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot transfer"></span>
+                <span>Warm Transfer</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot afterhours"></span>
+                <span>After Hours</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot unknown"></span>
+                <span>Unknown Intent</span>
+            </div>
+        </div>
+
+        <div class="diagram-wrapper">
+            <pre class="mermaid">
+flowchart TD
+    A[📞 Inbound Call] --> B[Greeting & Intent Detection]
+    B --> C{Call Purpose?}
+    
+    %% Appointment Scheduling Branch
+    C -->|Appointment<br/>Scheduling| D[Patient Lookup<br/>Name + DOB in eCW]
+    D --> E{Found in eCW?}
+    
+    %% Existing Patient Flow
+    E -->|Yes| F{Has Known Provider<br/>from Referral?}
+    F -->|Yes| G[Book with<br/>Assigned Provider]
+    F -->|No| H[Identify Body Part<br/>/ Specialty Need]
+    H --> I[Match to Appropriate<br/>Specialist]
+    I --> J[Book First Available<br/>Appointment]
+    
+    %% New Patient Flow
+    E -->|No| K[Collect Demographics<br/>& Insurance Info]
+    K --> L[Identify Body Part<br/>/ Specialty Need]
+    L --> M[Match to Appropriate<br/>Specialist]
+    M --> N[Book First Available<br/>Appointment]
+    
+    %% Confirmation
+    G --> O[Confirm Appointment Details]
+    J --> O
+    N --> O
+    O --> P[Send to eCW]
+    P --> Q[Confirmation to Patient]
+    Q --> END1[End Call ✅]
+    
+    %% Workers Comp Branch
+    C -->|Workers Comp| WC{Business Hours?}
+    WC -->|Yes| WC1[Warm Transfer to<br/>Work Comp Coordinator]
+    WC1 --> WC2[Provide Context &<br/>Collected Info to Staff]
+    WC2 --> END2[Transfer Complete]
+    WC -->|No| WC3[Notify to Call Back<br/>During Business Hours]
+    WC3 --> END3[End Call]
+    
+    %% Billing Branch
+    C -->|Billing Inquiry| BL{Business Hours?}
+    BL -->|Yes| BL1[Warm Transfer to<br/>Billing / RCM Company]
+    BL1 --> BL2[Provide Context &<br/>Collected Info to Staff]
+    BL2 --> END4[Transfer Complete]
+    BL -->|No| BL3[Notify to Call Back<br/>During Business Hours]
+    BL3 --> END5[End Call]
+    
+    %% Medical Questions Branch
+    C -->|Medical Questions<br/>Refills / Clinical| MQ{Business Hours?}
+    MQ -->|Yes| MQ1[Warm Transfer to<br/>Appropriate Staff]
+    MQ1 --> MQ2[Provide Context &<br/>Collected Info to Staff]
+    MQ2 --> END6[Transfer Complete]
+    MQ -->|No| MQ3[Notify to Call Back<br/>During Business Hours]
+    MQ3 --> END7[End Call]
+    
+    %% Out of Scope
+    C -->|Referrals /<br/>Surgery Scheduling| OOS{Business Hours?}
+    OOS -->|Yes| OOS1[Warm Transfer to Staff]
+    OOS1 --> OOS2[Provide Context]
+    OOS2 --> END8[Transfer Complete]
+    OOS -->|No| OOS3[Notify to Call Back<br/>During Business Hours]
+    OOS3 --> END9[End Call]
+    
+    %% Unknown Intent Branch
+    C -->|Unknown /<br/>Unclear| UNK{Business Hours?}
+    UNK -->|Yes| UNK1[Warm Transfer to<br/>Front Desk]
+    UNK1 --> UNK2[Provide Call Summary<br/>& Any Collected Info]
+    UNK2 --> END10[Transfer Complete]
+    UNK -->|No| UNK3[Notify to Call Back<br/>During Business Hours]
+    UNK3 --> END11[End Call]
+    
+    %% Styling
+    classDef contained fill:#10b981,stroke:#059669,color:#fff
+    classDef transfer fill:#f59e0b,stroke:#d97706,color:#fff
+    classDef afterhours fill:#64748b,stroke:#475569,color:#fff
+    classDef decision fill:#6366f1,stroke:#4f46e5,color:#fff
+    classDef process fill:#3b82f6,stroke:#2563eb,color:#fff
+    classDef unknown fill:#a855f7,stroke:#9333ea,color:#fff
+    
+    class END1 contained
+    class END2,END4,END6,END8,WC1,BL1,MQ1,OOS1 transfer
+    class END3,END5,END7,END9,WC3,BL3,MQ3,OOS3 afterhours
+    class C,E,F,WC,BL,MQ,OOS,UNK decision
+    class D,K,H,I,L,M,G,J,N,O,P,Q process
+    class UNK1,UNK2,END10,UNK3,END11 unknown
+            </pre>
+        </div>
+
+        <footer>
+            <p>Built with <a href="https://mermaid.js.org/" target="_blank" rel="noopener">Mermaid.js</a></p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                darkMode: true,
+                background: '#1a1a24',
+                primaryColor: '#3b82f6',
+                primaryTextColor: '#f4f4f6',
+                primaryBorderColor: '#2563eb',
+                lineColor: '#6b7280',
+                secondaryColor: '#22222e',
+                tertiaryColor: '#0f0f14',
+                fontFamily: 'DM Sans, sans-serif'
+            },
+            flowchart: {
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20,
+                nodeSpacing: 50,
+                rankSpacing: 70,
+                useMaxWidth: true
+            }
+        });
+    </script>
+</body>
+</html>
